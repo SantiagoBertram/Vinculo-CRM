@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vínculo CRM</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--ebano:#1a1a1a;--dorado:#b8960c;--dorado-claro:#d4af37;--crema:#f5f0e8;--crema-oscuro:#ede5d0;--gris:#6b6b6b;--gris-claro:#e8e4dc;--rojo:#c0392b;--verde:#27ae60;--amarillo:#f39c12;--sidebar-w:220px}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Jost',sans-serif;background:var(--crema);color:var(--ebano);min-height:100vh;display:flex}
+#sidebar{width:var(--sidebar-w);background:var(--ebano);color:var(--crema);display:flex;flex-direction:column;position:fixed;top:0;left:0;height:100vh;z-index:100}
+#sidebar .logo{padding:28px 20px 20px;border-bottom:1px solid #333}
+#sidebar .logo h1{font-family:'Cormorant Garamond',serif;font-size:22px;color:var(--dorado-claro);letter-spacing:1px}
+#sidebar .logo p{font-size:11px;color:#888;letter-spacing:2px;text-transform:uppercase;margin-top:2px}
+#sidebar nav{flex:1;padding:16px 0}
+#sidebar nav a{display:flex;align-items:center;gap:10px;padding:11px 20px;color:#aaa;text-decoration:none;font-size:13px;transition:all .2s;cursor:pointer;border-left:3px solid transparent}
+#sidebar nav a:hover{color:var(--crema);background:#2a2a2a}
+#sidebar nav a.active{color:var(--dorado-claro);border-left-color:var(--dorado-claro);background:#222}
+#sidebar nav a .icon{font-size:16px;width:20px;text-align:center}
+#sidebar .sidebar-footer{padding:16px 20px;border-top:1px solid #333;font-size:11px;color:#555}
+#main{margin-left:var(--sidebar-w);flex:1;display:flex;flex-direction:column;min-height:100vh}
+#topbar{background:white;border-bottom:1px solid var(--gris-claro);padding:16px 28px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50}
+#topbar h2{font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:600}
+#topbar .topbar-actions{display:flex;gap:10px;align-items:center}
+.btn{padding:8px 18px;border:none;border-radius:6px;cursor:pointer;font-family:'Jost',sans-serif;font-size:13px;font-weight:500;transition:all .2s}
+.btn-primary{background:var(--ebano);color:var(--dorado-claro)}
+.btn-primary:hover{background:#333}
+.btn-secondary{background:var(--crema-oscuro);color:var(--ebano)}
+.btn-secondary:hover{background:var(--gris-claro)}
+.btn-gold{background:var(--dorado);color:white}
+.btn-gold:hover{background:var(--dorado-claro)}
+.btn-danger{background:#fee;color:var(--rojo);border:1px solid #fcc}
+.btn-danger:hover{background:#fcc}
+.btn-sm{padding:5px 12px;font-size:12px}
+#content{padding:24px 28px;flex:1}
+.hoy-section{margin-bottom:28px}
+.hoy-section h3{font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:1.5px;color:var(--gris);margin-bottom:12px}
+.hoy-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
+.hoy-card{background:white;border-radius:10px;padding:16px;border-left:4px solid var(--gris-claro);box-shadow:0 1px 4px rgba(0,0,0,.06);transition:transform .2s,box-shadow .2s}
+.hoy-card:hover{transform:translateY(-1px);box-shadow:0 4px 12px rgba(0,0,0,.1)}
+.hoy-card.urgente{border-left-color:var(--rojo)}
+.hoy-card.hoy{border-left-color:var(--verde)}
+.hoy-card.manana{border-left-color:var(--amarillo)}
+.hoy-card .card-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px}
+.hoy-card .nombre{font-weight:600;font-size:15px}
+.hoy-card .info{font-size:12px;color:var(--gris);margin-bottom:10px;line-height:1.5}
+.hoy-card .card-footer{display:flex;gap:6px;align-items:center}
+.etapa-tag{font-size:11px;padding:3px 8px;border-radius:20px;font-weight:500;background:var(--crema-oscuro);color:var(--gris)}
+.search-bar{display:flex;gap:10px;margin-bottom:16px}
+.search-bar input,.search-bar select{padding:9px 14px;border:1px solid var(--gris-claro);border-radius:8px;font-family:'Jost',sans-serif;font-size:13px;background:white}
+.search-bar input{flex:1}
+.search-bar input:focus,.search-bar select:focus{outline:none;border-color:var(--dorado)}
+.cliente-row{background:white;border-radius:10px;padding:14px 18px;margin-bottom:8px;display:flex;align-items:center;gap:14px;cursor:pointer;border:1px solid var(--gris-claro);transition:all .2s}
+.cliente-row:hover{border-color:var(--dorado);box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.cliente-row .avatar{width:38px;height:38px;border-radius:50%;background:var(--ebano);color:var(--dorado-claro);display:flex;align-items:center;justify-content:center;font-family:'Cormorant Garamond',serif;font-size:16px;font-weight:600;flex-shrink:0}
+.cliente-row .info-main{flex:1}
+.cliente-row .info-main .nombre{font-weight:600;font-size:14px}
+.cliente-row .info-main .sub{font-size:12px;color:var(--gris);margin-top:2px}
+.cliente-row .info-right{text-align:right;flex-shrink:0}
+.cliente-row .info-right .presupuesto{font-weight:600;font-size:13px}
+.cliente-row .info-right .fecha{font-size:11px;color:var(--gris);margin-top:3px}
+.fecha-vencida{color:var(--rojo)!important;font-weight:600!important}
+.fecha-hoy{color:var(--verde)!important;font-weight:600!important}
+.fecha-manana{color:var(--amarillo)!important;font-weight:600!important}
+.kanban-wrapper{overflow-x:auto;padding-bottom:16px}
+.kanban{display:flex;gap:12px;min-width:max-content}
+.kanban-col{width:195px;background:var(--crema-oscuro);border-radius:10px;padding:12px;flex-shrink:0}
+.kanban-col h4{font-size:11px;text-transform:uppercase;letter-spacing:1.5px;font-weight:600;color:var(--gris);margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid var(--gris-claro);display:flex;justify-content:space-between;align-items:center}
+.kanban-col h4 .count{background:var(--ebano);color:var(--crema);font-size:10px;padding:1px 6px;border-radius:10px}
+.kanban-card{background:white;border-radius:8px;padding:10px 12px;margin-bottom:8px;cursor:grab;border:1px solid var(--gris-claro);transition:all .15s;font-size:12px}
+.kanban-card:hover{box-shadow:0 3px 10px rgba(0,0,0,.1);border-color:var(--dorado)}
+.kanban-card.dragging{opacity:.4}
+.kanban-card .k-nombre{font-weight:600;font-size:13px;margin-bottom:4px}
+.kanban-card .k-info{color:var(--gris);font-size:11px}
+.kanban-col.drag-over{background:#e8e4d8;border:2px dashed var(--dorado)}
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:1000;align-items:center;justify-content:center}
+.modal-overlay.open{display:flex}
+.modal{background:white;border-radius:14px;padding:28px;width:90%;max-width:560px;max-height:90vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+.modal h3{font-family:'Cormorant Garamond',serif;font-size:22px;margin-bottom:20px}
+.form-group{margin-bottom:14px}
+.form-group label{display:block;font-size:12px;font-weight:600;color:var(--gris);margin-bottom:5px;text-transform:uppercase;letter-spacing:.5px}
+.form-group input,.form-group select,.form-group textarea{width:100%;padding:9px 12px;border:1px solid var(--gris-claro);border-radius:8px;font-family:'Jost',sans-serif;font-size:13px}
+.form-group input:focus,.form-group select:focus,.form-group textarea:focus{outline:none;border-color:var(--dorado)}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.modal-footer{display:flex;gap:10px;justify-content:flex-end;margin-top:20px;padding-top:16px;border-top:1px solid var(--gris-claro)}
+.detalle-header{display:flex;align-items:center;gap:16px;margin-bottom:24px;padding-bottom:20px;border-bottom:1px solid var(--gris-claro)}
+.detalle-avatar{width:56px;height:56px;border-radius:50%;background:var(--ebano);color:var(--dorado-claro);display:flex;align-items:center;justify-content:center;font-family:'Cormorant Garamond',serif;font-size:24px;font-weight:600}
+.detalle-nombre h2{font-family:'Cormorant Garamond',serif;font-size:26px}
+.detalle-nombre p{font-size:13px;color:var(--gris);margin-top:3px}
+.detalle-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:20px}
+.detalle-field{background:var(--crema);border-radius:8px;padding:12px 14px}
+.detalle-field .label{font-size:11px;text-transform:uppercase;letter-spacing:1px;color:var(--gris);font-weight:600;margin-bottom:4px}
+.detalle-field .valor{font-size:14px;font-weight:500}
+.detalle-actions{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px}
+.temp-selector{display:flex;gap:8px;margin:10px 0}
+.temp-btn{flex:1;padding:10px;border:2px solid var(--gris-claro);border-radius:8px;cursor:pointer;text-align:center;font-size:12px;background:white;font-family:'Jost',sans-serif;transition:all .15s}
+.temp-btn.selected{border-color:var(--dorado);background:#fffbf0}
+.sugerencia-fecha{background:var(--crema);border-radius:8px;padding:12px;margin:10px 0;font-size:13px}
+.checklist-item{display:flex;align-items:center;gap:10px;padding:10px 14px;background:white;border-radius:8px;margin-bottom:6px;border:1px solid var(--gris-claro);cursor:pointer;transition:all .15s}
+.checklist-item:hover{border-color:var(--dorado)}
+.checklist-item.done{background:#f0fff4;border-color:#a8e6b8}
+.checklist-item.done .item-text{text-decoration:line-through;color:var(--gris)}
+.check-circle{width:20px;height:20px;border-radius:50%;border:2px solid var(--gris-claro);display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .15s}
+.checklist-item.done .check-circle{background:var(--verde);border-color:var(--verde);color:white;font-size:11px}
+.progress-bar{background:var(--gris-claro);border-radius:20px;height:6px;margin-bottom:16px}
+.progress-fill{height:100%;border-radius:20px;background:var(--verde);transition:width .3s}
+.calendar-config{background:#fffbf0;border:1px solid var(--dorado);border-radius:8px;padding:14px;margin-bottom:14px}
+.calendar-config p{font-size:12px;color:#856404;margin-bottom:10px}
+.cumple-banner{background:linear-gradient(135deg,var(--ebano),#333);color:var(--dorado-claro);border-radius:12px;padding:16px 20px;margin-bottom:20px;display:flex;align-items:center;justify-content:space-between}
+.cumple-banner .cumple-info{display:flex;align-items:center;gap:12px}
+.cumple-banner .icon{font-size:28px}
+.cumple-banner h4{font-family:'Cormorant Garamond',serif;font-size:18px}
+.cumple-banner p{font-size:12px;color:#aaa;margin-top:2px}
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px;margin-bottom:28px}
+.stat-card{background:white;border-radius:10px;padding:20px;border:1px solid var(--gris-claro)}
+.stat-card .stat-label{font-size:11px;text-transform:uppercase;letter-spacing:1px;color:var(--gris);font-weight:600;margin-bottom:8px}
+.stat-card .stat-val{font-family:'Cormorant Garamond',serif;font-size:32px;font-weight:600}
+.stat-card .stat-sub{font-size:12px;color:var(--gris);margin-top:4px}
+.wa-btn{display:inline-flex;align-items:center;gap:6px;background:#25D366;color:white;border:none;border-radius:6px;padding:7px 14px;font-size:12px;font-family:'Jost',sans-serif;cursor:pointer;font-weight:500;text-decoration:none;transition:background .2s}
+.wa-btn:hover{background:#128C7E}
+.empty-state{text-align:center;padding:48px 20px;color:var(--gris)}
+.empty-state .icon{font-size:40px;margin-bottom:12px}
+.empty-state p{font-size:14px}
+#toast{position:fixed;bottom:24px;right:24px;background:var(--ebano);color:var(--crema);padding:12px 20px;border-radius:8px;font-size:13px;z-index:9999;transform:translateY(80px);transition:transform .3s;pointer-events:none;border-left:3px solid var(--dorado-claro)}
+#toast.show{transform:translateY(0)}
+#saving{position:fixed;top:10px;right:10px;font-size:11px;color:var(--gris);background:white;padding:4px 10px;border-radius:20px;opacity:0;transition:opacity .3s;z-index:200}
+#saving.show{opacity:1}
+@media(max-width:768px){#sidebar{width:60px}#sidebar .logo h1,#sidebar .logo p,#sidebar nav a span{display:none}#sidebar nav a{justify-content:center;padding:14px}#main{margin-left:60px}.detalle-grid,.form-row{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<nav id="sidebar">
+  <div class="logo"><h1>Vínculo</h1><p>CRM</p></div>
+  <nav>
+    <a class="nav-link active" data-view="hoy" onclick="showView('hoy')"><span class="icon">📋</span><span>Hoy</span></a>
+    <a class="nav-link" data-view="compradores" onclick="showView('compradores')"><span class="icon">🏠</span><span>Compradores</span></a>
+    <a class="nav-link" data-view="vendedores" onclick="showView('vendedores')"><span class="icon">📝</span><span>Vendedores</span></a>
+    <a class="nav-link" data-view="cerrados" onclick="showView('cerrados')"><span class="icon">✅</span><span>Cerrados</span></a>
+    <a class="nav-link" data-view="pipeline" onclick="showView('pipeline')"><span class="icon">📊</span><span>Pipeline</span></a>
+  </nav>
+  <div class="sidebar-footer">v2.0</div>
+</nav>
+<div id="main">
+  <div id="topbar">
+    <h2 id="page-title">Buenos días</h2>
+    <div class="topbar-actions"><button class="btn btn-primary" onclick="openNuevoCliente()">+ Nuevo cliente</button></div>
+  </div>
+  <div id="content"></div>
+</div>
+<div id="saving">guardando...</div>
+<div id="toast"></div>
+
+<!-- MODAL CLIENTE -->
+<div class="modal-overlay" id="modal-cliente">
+  <div class="modal">
+    <h3 id="modal-title">Nuevo cliente</h3>
+    <div class="form-row">
+      <div class="form-group"><label>Nombre completo *</label><input type="text" id="f-nombre" placeholder="Juan García"></div>
+      <div class="form-group"><label>Teléfono</label><input type="text" id="f-telefono" placeholder="+54 9 351..."></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>Email</label><input type="email" id="f-email"></div>
+      <div class="form-group"><label>Fecha de nacimiento</label><input type="date" id="f-nacimiento"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>Tipo</label><select id="f-tipo"><option value="comprador">Comprador</option><option value="vendedor">Vendedor</option></select></div>
+      <div class="form-group"><label>Temperatura</label><select id="f-temp"><option value="caliente">🔥 Caliente</option><option value="tibio">🌡️ Tibio</option><option value="frio">❄️ Frío</option></select></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>Presupuesto (USD)</label><input type="text" id="f-presupuesto" placeholder="150000"></div>
+      <div class="form-group"><label>Próximo contacto</label><input type="date" id="f-contacto"></div>
+    </div>
+    <div class="form-group"><label>¿Qué busca / Descripción</label><textarea id="f-descripcion" rows="2" placeholder="Casa 3 amb en Nueva Córdoba..."></textarea></div>
+    <div class="form-group"><label>Etapa</label><select id="f-etapa"><option value="nuevo">Nuevo</option><option value="a_contactar">A contactar</option><option value="contactado">Contactado</option><option value="seguimiento">Seguimiento</option><option value="visita">Visita coordinada</option><option value="negociando">Negociando</option><option value="op_cerrada">Operación cerrada</option><option value="descartado">Descartado</option></select></div>
+    <div class="form-group"><label>Notas</label><textarea id="f-notas" rows="2"></textarea></div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('modal-cliente')">Cancelar</button>
+      <button class="btn btn-primary" onclick="guardarCliente()">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL DETALLE -->
+<div class="modal-overlay" id="modal-detalle"><div class="modal" id="detalle-content"></div></div>
+
+<!-- MODAL CONTACTADO -->
+<div class="modal-overlay" id="modal-contactado">
+  <div class="modal">
+    <h3>Contactado hoy</h3>
+    <p style="font-size:13px;color:var(--gris);margin-bottom:14px;">Registrá el contacto con <strong id="contactado-nombre"></strong></p>
+    <div class="form-group"><label>Temperatura actual</label>
+      <div class="temp-selector">
+        <button class="temp-btn" onclick="selectTemp('caliente')" id="tb-caliente">🔥 Caliente<br><small>1 día hábil</small></button>
+        <button class="temp-btn" onclick="selectTemp('tibio')" id="tb-tibio">🌡️ Tibio<br><small>4 días hábiles</small></button>
+        <button class="temp-btn" onclick="selectTemp('frio')" id="tb-frio">❄️ Frío<br><small>15 días hábiles</small></button>
+      </div>
+    </div>
+    <div class="sugerencia-fecha" id="sugerencia-fecha">Seleccioná una temperatura.</div>
+    <div class="form-group"><label>Próximo contacto</label><input type="date" id="contactado-fecha"></div>
+    <div class="form-group"><label>Resumen (opcional)</label><textarea id="contactado-nota" rows="2" placeholder="¿De qué hablaron?"></textarea></div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('modal-contactado')">Cancelar</button>
+      <button class="btn btn-primary" onclick="confirmarContactado()">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL CALENDAR -->
+<div class="modal-overlay" id="modal-calendar">
+  <div class="modal">
+    <h3>📅 Agendar visita</h3>
+    <p style="font-size:13px;color:var(--gris);margin-bottom:16px;">Cliente: <strong id="cal-cliente-nombre"></strong></p>
+
+    <div class="form-row">
+      <div class="form-group"><label>Fecha</label><input type="date" id="cal-fecha"></div>
+      <div class="form-group"><label>Hora</label><input type="time" id="cal-hora" value="10:00"></div>
+    </div>
+    <div class="form-group"><label>Duración</label><select id="cal-duracion"><option value="30">30 min</option><option value="60" selected>1 hora</option><option value="90">1.5 horas</option><option value="120">2 horas</option></select></div>
+    <div class="form-group"><label>Dirección</label><input type="text" id="cal-direccion" placeholder="Av. Colón 1234, Córdoba"></div>
+    <div class="form-group"><label>Notas</label><textarea id="cal-notas" rows="2"></textarea></div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('modal-calendar')">Cancelar</button>
+      <button class="btn btn-gold" onclick="crearEventoCalendar()">📅 Crear en Google Calendar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL CHECKLIST -->
+<div class="modal-overlay" id="modal-checklist">
+  <div class="modal">
+    <h3 id="checklist-title">Checklist</h3>
+    <div class="progress-bar"><div class="progress-fill" id="checklist-progress" style="width:0%"></div></div>
+    <p id="checklist-pct" style="font-size:12px;color:var(--gris);margin-bottom:16px;"></p>
+    <div id="checklist-items"></div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('modal-checklist')">Cerrar</button>
+      <button class="btn btn-primary" onclick="guardarChecklist()">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const ETAPAS=[{id:'nuevo',label:'Nuevo'},{id:'a_contactar',label:'A contactar'},{id:'contactado',label:'Contactado'},{id:'seguimiento',label:'Seguimiento'},{id:'visita',label:'Visita coordinada'},{id:'negociando',label:'Negociando'},{id:'op_cerrada',label:'Operación cerrada'},{id:'descartado',label:'Descartado'}];
+const CHECKLIST_VENTA=['Documentación del vendedor (DNI, escritura)','Verificar inhibiciones del vendedor','Solicitar informe de dominio','Verificar deudas de expensas y servicios','Boleto de compraventa firmado','Seña recibida y documentada','Escribanía designada y confirmada','Coordinar fecha de escritura','Preparar liquidación de honorarios','Entrega de llaves y acta de entrega','Cobro de comisión confirmado','Feedback postventa al cliente'];
+const CHECKLIST_ALQUILER=['Documentación del inquilino (DNI, recibos de sueldo)','Verificar garantías o seguro de caución','Contrato de alquiler redactado','Contrato firmado por ambas partes','Depósito recibido y documentado','Inventario del inmueble firmado','Entrega de llaves documentada','Alta de servicios a nombre del inquilino','Cobro de honorarios confirmado','Primer pago de alquiler recibido'];
+let clientes=[],editandoId=null,contactandoId=null,calendarClienteId=null,checklistClienteId=null,checklistTipo=null,tempSeleccionada=null,currentView='hoy';
+
+function saveData(){
+  document.getElementById('saving').classList.add('show');
+  try{localStorage.setItem('vinculo_clientes',JSON.stringify(clientes));}catch(e){}
+  setTimeout(()=>document.getElementById('saving').classList.remove('show'),800);
+}
+function loadData(){
+  try{const r=localStorage.getItem('vinculo_clientes');if(r){clientes=JSON.parse(r);migrateData();}else{clientes=getDemoData();saveData();}}catch(e){clientes=getDemoData();}
+}
+function migrateData(){
+  const m={'cerrado':'op_cerrada','propuesta':'negociando','propuesta_enviada':'negociando'};
+  clientes=clientes.map(c=>{if(m[c.etapa])c.etapa=m[c.etapa];if(!c.ingreso)c.ingreso=new Date().toISOString().split('T')[0];if(!c.temp)c.temp='tibio';if(!c.checklist)c.checklist={};return c;});
+}
+function getDemoData(){
+  const hoy=new Date(),fmt=d=>d.toISOString().split('T')[0];
+  const ayer=new Date(hoy);ayer.setDate(ayer.getDate()-1);
+  const manana=new Date(hoy);manana.setDate(hoy.getDate()+1);
+  const en3=new Date(hoy);en3.setDate(hoy.getDate()+3);
+  return[
+    {id:1,nombre:'Carlos Mendoza',telefono:'+54 9 351 555-1234',email:'carlos@email.com',nacimiento:'1985-03-15',tipo:'comprador',temp:'caliente',presupuesto:'250000',descripcion:'Casa 4 amb en Cerro de las Rosas',etapa:'visita',proximoContacto:fmt(hoy),ingreso:fmt(ayer),notas:'Muy interesado en la propiedad de Laplace',checklist:{}},
+    {id:2,nombre:'María González',telefono:'+54 9 351 555-5678',email:'maria@email.com',nacimiento:'1990-05-29',tipo:'vendedor',temp:'tibio',presupuesto:'180000',descripcion:'Depto 3 amb en Nueva Córdoba',etapa:'nuevo',proximoContacto:fmt(ayer),ingreso:fmt(ayer),notas:'',checklist:{}},
+    {id:3,nombre:'Roberto Silva',telefono:'+54 9 351 555-9012',email:'',nacimiento:'1975-12-01',tipo:'comprador',temp:'frio',presupuesto:'120000',descripcion:'Local comercial zona centro',etapa:'seguimiento',proximoContacto:fmt(en3),ingreso:fmt(ayer),notas:'Espera vender su propiedad primero',checklist:{}},
+    {id:4,nombre:'Ana Fernández',telefono:'+54 9 351 555-3456',email:'ana@email.com',nacimiento:'1988-08-20',tipo:'comprador',temp:'caliente',presupuesto:'350000',descripcion:'Casa con pileta en barrio privado',etapa:'negociando',proximoContacto:fmt(manana),ingreso:fmt(ayer),notas:'Oferta presentada',checklist:{}}
+  ];
+}
+function autoMoveClientes(){
+  const hoy=new Date();hoy.setHours(0,0,0,0);
+  clientes=clientes.map(c=>{
+    if(c.etapa==='nuevo'&&c.ingreso){const d=new Date(c.ingreso+'T00:00:00');if(Math.floor((hoy-d)/86400000)>=1)c.etapa='a_contactar';}
+    return c;
+  });
+}
+function getId(){return Date.now()+Math.random();}
+function initials(n){return n.split(' ').map(w=>w[0]).join('').toUpperCase().slice(0,2);}
+function tempLabel(t){return t==='caliente'?'🔥':t==='tibio'?'🌡️':'❄️';}
+function etapaLabel(e){return(ETAPAS.find(x=>x.id===e)||{label:e}).label;}
+function fechaUrgencia(f){
+  if(!f)return'';const hoy=new Date();hoy.setHours(0,0,0,0);
+  const d=new Date(f+'T00:00:00');const diff=Math.floor((d-hoy)/86400000);
+  if(diff<0)return'urgente';if(diff===0)return'hoy';if(diff===1)return'manana';return'';
+}
+function formatFecha(f){
+  if(!f)return'-';const hoy=new Date();hoy.setHours(0,0,0,0);
+  const d=new Date(f+'T00:00:00');const diff=Math.floor((d-hoy)/86400000);
+  if(diff<0)return'Vencido ('+Math.abs(diff)+'d)';if(diff===0)return'Hoy';if(diff===1)return'Mañana';
+  return d.toLocaleDateString('es-AR',{day:'numeric',month:'short'});
+}
+function sigFechaHabil(dias){
+  const d=new Date();d.setHours(0,0,0,0);let c=0;
+  while(c<dias){d.setDate(d.getDate()+1);const w=d.getDay();if(w!==0&&w!==6)c++;}
+  return d.toISOString().split('T')[0];
+}
+function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2500);}
+function checkCumpleanos(){
+  const h=new Date(),m=h.getMonth()+1,d=h.getDate();
+  return clientes.filter(c=>{if(!c.nacimiento)return false;const[,cm,cd]=c.nacimiento.split('-').map(Number);return cm===m&&cd===d;});
+}
+function checkCumpleSemana(){
+  const h=new Date();
+  return clientes.filter(c=>{
+    if(!c.nacimiento)return false;
+    const[,m,d]=c.nacimiento.split('-').map(Number);
+    for(let i=1;i<=7;i++){const f=new Date(h);f.setDate(h.getDate()+i);if(f.getMonth()+1===m&&f.getDate()===d)return true;}
+    return false;
+  });
+}
+function showView(view){
+  currentView=view;
+  document.querySelectorAll('.nav-link').forEach(a=>a.classList.toggle('active',a.dataset.view===view));
+  const titles={hoy:'Buenos días',compradores:'Compradores',vendedores:'Vendedores',cerrados:'Cerrados',pipeline:'Pipeline'};
+  document.getElementById('page-title').textContent=titles[view]||view;
+  const c=document.getElementById('content');
+  if(view==='hoy')renderHoy(c);
+  else if(view==='compradores')renderLista(c,'comprador');
+  else if(view==='vendedores')renderLista(c,'vendedor');
+  else if(view==='cerrados')renderCerrados(c);
+  else if(view==='pipeline')renderPipeline(c);
+}
+function renderHoy(el){
+  const cumples=checkCumpleanos(),cumpleSem=checkCumpleSemana();
+  const urgentes=clientes.filter(c=>c.etapa!=='op_cerrada'&&c.etapa!=='descartado'&&fechaUrgencia(c.proximoContacto)==='urgente');
+  const deHoy=clientes.filter(c=>c.etapa!=='op_cerrada'&&c.etapa!=='descartado'&&fechaUrgencia(c.proximoContacto)==='hoy');
+  const deManana=clientes.filter(c=>c.etapa!=='op_cerrada'&&c.etapa!=='descartado'&&fechaUrgencia(c.proximoContacto)==='manana');
+  let html='';
+  cumples.forEach(c=>{html+=`<div class="cumple-banner"><div class="cumple-info"><div class="icon">🎂</div><div><h4>¡Hoy cumple años ${c.nombre}!</h4><p>No te olvides de saludar</p></div></div><a href="https://wa.me/${(c.telefono||'').replace(/\D/g,'')}" target="_blank" class="wa-btn">💬 Saludar por WhatsApp</a></div>`;});
+  if(cumpleSem.length>0){html+=`<div style="background:white;border-radius:10px;padding:14px 18px;margin-bottom:20px;border:1px solid var(--gris-claro);"><div style="font-size:12px;font-weight:600;color:var(--gris);text-transform:uppercase;letter-spacing:1px;margin-bottom:8px;">🎂 Cumpleaños esta semana</div>${cumpleSem.map(c=>{const[,m,d]=c.nacimiento.split('-').map(Number);const f=new Date(new Date().getFullYear(),m-1,d);return`<div style="font-size:13px;padding:4px 0;">${c.nombre} — ${f.toLocaleDateString('es-AR',{day:'numeric',month:'long'})}</div>`;}).join('')}</div>`;}
+  html+=`<div class="stats-grid"><div class="stat-card"><div class="stat-label">A contactar hoy</div><div class="stat-val" style="color:var(--rojo)">${urgentes.length+deHoy.length}</div><div class="stat-sub">${urgentes.length} vencidos + ${deHoy.length} de hoy</div></div><div class="stat-card"><div class="stat-label">Total activos</div><div class="stat-val">${clientes.filter(c=>c.etapa!=='op_cerrada'&&c.etapa!=='descartado').length}</div><div class="stat-sub">en seguimiento</div></div><div class="stat-card"><div class="stat-label">Calientes 🔥</div><div class="stat-val" style="color:var(--dorado)">${clientes.filter(c=>c.temp==='caliente'&&c.etapa!=='op_cerrada'&&c.etapa!=='descartado').length}</div><div class="stat-sub">prioritarios</div></div></div>`;
+  if(!urgentes.length&&!deHoy.length&&!deManana.length){html+=`<div class="empty-state"><div class="icon">✨</div><p>Sin contactos pendientes. ¡Buen trabajo!</p></div>`;}
+  else{
+    if(urgentes.length)html+=`<div class="hoy-section"><h3>🔴 Vencidos</h3><div class="hoy-grid">${urgentes.map(c=>cardHoy(c,'urgente')).join('')}</div></div>`;
+    if(deHoy.length)html+=`<div class="hoy-section"><h3>🟢 Hoy</h3><div class="hoy-grid">${deHoy.map(c=>cardHoy(c,'hoy')).join('')}</div></div>`;
+    if(deManana.length)html+=`<div class="hoy-section"><h3>🟡 Mañana</h3><div class="hoy-grid">${deManana.map(c=>cardHoy(c,'manana')).join('')}</div></div>`;
+  }
+  el.innerHTML=html;
+}
+function cardHoy(c,urg){return`<div class="hoy-card ${urg}" onclick="openDetalle(${c.id})"><div class="card-header"><span class="nombre">${c.nombre}</span><span>${tempLabel(c.temp)}</span></div><div class="info">${c.descripcion||'-'}<br>${c.presupuesto?'USD '+Number(c.presupuesto).toLocaleString():''}</div><div class="card-footer"><span class="etapa-tag">${etapaLabel(c.etapa)}</span><button class="btn btn-sm btn-gold" style="margin-left:auto" onclick="event.stopPropagation();openContactado(${c.id})">✓ Contactado</button></div></div>`;}
+function renderLista(el,tipo){
+  const activos=clientes.filter(c=>c.tipo===tipo&&c.etapa!=='op_cerrada'&&c.etapa!=='descartado');
+  let html=`<div class="search-bar"><input type="text" id="search-input" placeholder="Buscar por nombre..." oninput="filtrarLista('${tipo}')"><select id="filtro-etapa" onchange="filtrarLista('${tipo}')"><option value="">Todas las etapas</option>${ETAPAS.map(e=>`<option value="${e.id}">${e.label}</option>`).join('')}</select></div><div id="lista-clientes">`;
+  html+=activos.length?activos.map(c=>rowCliente(c)).join(''):`<div class="empty-state"><div class="icon">👥</div><p>No hay ${tipo==='comprador'?'compradores':'vendedores'} activos.</p></div>`;
+  el.innerHTML=html+'</div>';
+}
+function filtrarLista(tipo){
+  const q=(document.getElementById('search-input')?.value||'').toLowerCase();
+  const etapa=document.getElementById('filtro-etapa')?.value||'';
+  let activos=clientes.filter(c=>c.tipo===tipo&&c.etapa!=='op_cerrada'&&c.etapa!=='descartado');
+  if(q)activos=activos.filter(c=>c.nombre.toLowerCase().includes(q));
+  if(etapa)activos=activos.filter(c=>c.etapa===etapa);
+  const cont=document.getElementById('lista-clientes');
+  if(cont)cont.innerHTML=activos.length?activos.map(c=>rowCliente(c)).join(''):`<div class="empty-state"><div class="icon">🔍</div><p>Sin resultados.</p></div>`;
+}
+function rowCliente(c){
+  const urg=fechaUrgencia(c.proximoContacto);
+  const fc=urg==='urgente'?'fecha-vencida':urg==='hoy'?'fecha-hoy':urg==='manana'?'fecha-manana':'';
+  return`<div class="cliente-row" onclick="openDetalle(${c.id})"><div class="avatar">${initials(c.nombre)}</div><div class="info-main"><div class="nombre">${c.nombre} ${tempLabel(c.temp)}</div><div class="sub">${etapaLabel(c.etapa)} · ${c.descripcion||'-'}</div></div><div class="info-right"><div class="presupuesto">${c.presupuesto?'USD '+Number(c.presupuesto).toLocaleString():'-'}</div><div class="fecha ${fc}">${formatFecha(c.proximoContacto)}</div></div></div>`;
+}
+function renderCerrados(el){
+  const cerrados=clientes.filter(c=>c.etapa==='op_cerrada');
+  el.innerHTML=cerrados.length?cerrados.map(c=>rowCliente(c)).join(''):`<div class="empty-state"><div class="icon">🏆</div><p>Aún no hay operaciones cerradas.</p></div>`;
+}
+function renderPipeline(el){
+  el.innerHTML=`<div class="kanban-wrapper"><div class="kanban" id="kanban-board"></div></div>`;
+  const board=document.getElementById('kanban-board');
+  ETAPAS.forEach(etapa=>{
+    const col=document.createElement('div');col.className='kanban-col';col.dataset.etapa=etapa.id;
+    const cc=clientes.filter(c=>c.etapa===etapa.id);
+    col.innerHTML=`<h4>${etapa.label} <span class="count">${cc.length}</span></h4><div class="kanban-cards"></div>`;
+    const cardsEl=col.querySelector('.kanban-cards');
+    cc.forEach(c=>{
+      const card=document.createElement('div');card.className='kanban-card';card.draggable=true;card.dataset.id=c.id;
+      card.innerHTML=`<div class="k-nombre">${c.nombre} ${tempLabel(c.temp)}</div><div class="k-info">${c.presupuesto?'USD '+Number(c.presupuesto).toLocaleString():''}</div>`;
+      card.addEventListener('dragstart',e=>{e.dataTransfer.setData('clienteId',c.id);card.classList.add('dragging');});
+      card.addEventListener('dragend',()=>card.classList.remove('dragging'));
+      card.addEventListener('click',()=>openDetalle(c.id));
+      cardsEl.appendChild(card);
+    });
+    col.addEventListener('dragover',e=>{e.preventDefault();col.classList.add('drag-over');});
+    col.addEventListener('dragleave',()=>col.classList.remove('drag-over'));
+    col.addEventListener('drop',e=>{
+      e.preventDefault();col.classList.remove('drag-over');
+      const id=Number(e.dataTransfer.getData('clienteId'));
+      const c=clientes.find(x=>x.id===id);
+      if(c){c.etapa=etapa.id;saveData();renderPipeline(el);toast('Etapa actualizada');}
+    });
+    board.appendChild(col);
+  });
+}
+function openDetalle(id){
+  const c=clientes.find(x=>x.id===id);if(!c)return;
+  const urg=fechaUrgencia(c.proximoContacto);
+  const fc=urg==='urgente'?'fecha-vencida':urg==='hoy'?'fecha-hoy':urg==='manana'?'fecha-manana':'';
+  const html=`<div class="detalle-header"><div class="detalle-avatar">${initials(c.nombre)}</div><div class="detalle-nombre"><h2>${c.nombre} ${tempLabel(c.temp)}</h2><p>${etapaLabel(c.etapa)} · ${c.tipo==='comprador'?'Comprador':'Vendedor'}</p></div></div>
+  <div class="detalle-grid">
+    <div class="detalle-field"><div class="label">Teléfono</div><div class="valor">${c.telefono||'-'}</div></div>
+    <div class="detalle-field"><div class="label">Email</div><div class="valor">${c.email||'-'}</div></div>
+    <div class="detalle-field"><div class="label">Presupuesto</div><div class="valor">${c.presupuesto?'USD '+Number(c.presupuesto).toLocaleString():'-'}</div></div>
+    <div class="detalle-field"><div class="label">Próximo contacto</div><div class="valor ${fc}">${formatFecha(c.proximoContacto)}</div></div>
+    <div class="detalle-field"><div class="label">Fecha de nacimiento</div><div class="valor">${c.nacimiento?new Date(c.nacimiento+'T00:00:00').toLocaleDateString('es-AR',{day:'numeric',month:'long',year:'numeric'}):'-'}</div></div>
+    <div class="detalle-field"><div class="label">Ingreso al CRM</div><div class="valor">${c.ingreso?new Date(c.ingreso+'T00:00:00').toLocaleDateString('es-AR',{day:'numeric',month:'short',year:'numeric'}):'-'}</div></div>
+  </div>
+  <div class="detalle-field" style="margin-bottom:14px"><div class="label">¿Qué busca</div><div class="valor">${c.descripcion||'-'}</div></div>
+  <div class="detalle-field" style="margin-bottom:20px"><div class="label">Notas</div><div class="valor" style="white-space:pre-line">${c.notas||'-'}</div></div>
+  <div class="detalle-actions">
+    ${c.telefono?`<a href="https://wa.me/${(c.telefono||'').replace(/\D/g,'')}" target="_blank" class="wa-btn">💬 WhatsApp</a>`:''}
+    <button class="btn btn-gold btn-sm" onclick="openContactado(${c.id});closeModal('modal-detalle')">✓ Contactado hoy</button>
+    <button class="btn btn-secondary btn-sm" onclick="openCalendar(${c.id})">📅 Agendar visita</button>
+    <button class="btn btn-secondary btn-sm" onclick="openChecklist(${c.id},'venta')">📋 Checklist venta</button>
+    <button class="btn btn-secondary btn-sm" onclick="openChecklist(${c.id},'alquiler')">📋 Checklist alquiler</button>
+    <button class="btn btn-secondary btn-sm" onclick="openEditarCliente(${c.id});closeModal('modal-detalle')">✏️ Editar</button>
+    <button class="btn btn-danger btn-sm" onclick="eliminarCliente(${c.id})">🗑️ Eliminar</button>
+  </div>
+  <div class="modal-footer" style="margin-top:0"><button class="btn btn-secondary" onclick="closeModal('modal-detalle')">Cerrar</button></div>`;
+  document.getElementById('detalle-content').innerHTML=html;
+  document.getElementById('modal-detalle').classList.add('open');
+}
+function openContactado(id){
+  contactandoId=id;tempSeleccionada=null;
+  const c=clientes.find(x=>x.id===id);
+  document.getElementById('contactado-nombre').textContent=c.nombre;
+  document.getElementById('contactado-fecha').value='';
+  document.getElementById('contactado-nota').value='';
+  document.getElementById('sugerencia-fecha').textContent='Seleccioná una temperatura.';
+  ['caliente','tibio','frio'].forEach(t=>document.getElementById('tb-'+t).classList.remove('selected'));
+  selectTemp(c.temp||'tibio');
+  document.getElementById('modal-contactado').classList.add('open');
+}
+function selectTemp(t){
+  tempSeleccionada=t;
+  ['caliente','tibio','frio'].forEach(x=>document.getElementById('tb-'+x).classList.remove('selected'));
+  document.getElementById('tb-'+t).classList.add('selected');
+  const dias=t==='caliente'?1:t==='tibio'?4:15;
+  const fecha=sigFechaHabil(dias);
+  document.getElementById('contactado-fecha').value=fecha;
+  const f=new Date(fecha+'T00:00:00');
+  document.getElementById('sugerencia-fecha').innerHTML=`📅 Próximo contacto: <strong>${f.toLocaleDateString('es-AR',{weekday:'long',day:'numeric',month:'long'})}</strong> (${dias} día${dias>1?'s':''} hábil${dias>1?'es':''})`;
+}
+function confirmarContactado(){
+  const c=clientes.find(x=>x.id===contactandoId);if(!c)return;
+  const fecha=document.getElementById('contactado-fecha').value;
+  const nota=document.getElementById('contactado-nota').value;
+  if(tempSeleccionada)c.temp=tempSeleccionada;
+  if(fecha)c.proximoContacto=fecha;
+  if(nota)c.notas=(c.notas?c.notas+'\n':'')+new Date().toLocaleDateString('es-AR')+': '+nota;
+  saveData();closeModal('modal-contactado');toast('✓ Contacto registrado');showView(currentView);
+}
+function openNuevoCliente(){
+  editandoId=null;
+  document.getElementById('modal-title').textContent='Nuevo cliente';
+  ['nombre','telefono','email','nacimiento','presupuesto','descripcion','notas'].forEach(f=>document.getElementById('f-'+f).value='');
+  document.getElementById('f-tipo').value='comprador';document.getElementById('f-temp').value='tibio';document.getElementById('f-etapa').value='nuevo';
+  document.getElementById('f-contacto').value=new Date().toISOString().split('T')[0];
+  document.getElementById('modal-cliente').classList.add('open');
+}
+function openEditarCliente(id){
+  editandoId=id;const c=clientes.find(x=>x.id===id);if(!c)return;
+  document.getElementById('modal-title').textContent='Editar cliente';
+  ['nombre','telefono','email','nacimiento','presupuesto','descripcion','notas'].forEach(f=>document.getElementById('f-'+f).value=c[f==='nacimiento'?'nacimiento':f]||'');
+  document.getElementById('f-nombre').value=c.nombre||'';
+  document.getElementById('f-telefono').value=c.telefono||'';
+  document.getElementById('f-email').value=c.email||'';
+  document.getElementById('f-nacimiento').value=c.nacimiento||'';
+  document.getElementById('f-presupuesto').value=c.presupuesto||'';
+  document.getElementById('f-descripcion').value=c.descripcion||'';
+  document.getElementById('f-notas').value=c.notas||'';
+  document.getElementById('f-tipo').value=c.tipo||'comprador';
+  document.getElementById('f-temp').value=c.temp||'tibio';
+  document.getElementById('f-etapa').value=c.etapa||'nuevo';
+  document.getElementById('f-contacto').value=c.proximoContacto||'';
+  document.getElementById('modal-cliente').classList.add('open');
+}
+function guardarCliente(){
+  const nombre=document.getElementById('f-nombre').value.trim();
+  if(!nombre){alert('El nombre es obligatorio');return;}
+  if(editandoId){
+    const c=clientes.find(x=>x.id===editandoId);
+    Object.assign(c,{nombre,telefono:document.getElementById('f-telefono').value,email:document.getElementById('f-email').value,nacimiento:document.getElementById('f-nacimiento').value,presupuesto:document.getElementById('f-presupuesto').value,descripcion:document.getElementById('f-descripcion').value,notas:document.getElementById('f-notas').value,tipo:document.getElementById('f-tipo').value,temp:document.getElementById('f-temp').value,etapa:document.getElementById('f-etapa').value,proximoContacto:document.getElementById('f-contacto').value});
+    toast('Cliente actualizado');
+  }else{
+    clientes.push({id:getId(),nombre,telefono:document.getElementById('f-telefono').value,email:document.getElementById('f-email').value,nacimiento:document.getElementById('f-nacimiento').value,presupuesto:document.getElementById('f-presupuesto').value,descripcion:document.getElementById('f-descripcion').value,notas:document.getElementById('f-notas').value,tipo:document.getElementById('f-tipo').value,temp:document.getElementById('f-temp').value||'tibio',etapa:document.getElementById('f-etapa').value||'nuevo',proximoContacto:document.getElementById('f-contacto').value,ingreso:new Date().toISOString().split('T')[0],checklist:{}});
+    toast('Cliente agregado');
+  }
+  saveData();closeModal('modal-cliente');showView(currentView);
+}
+function eliminarCliente(id){
+  if(!confirm('¿Eliminar este cliente?'))return;
+  clientes=clientes.filter(x=>x.id!==id);saveData();closeModal('modal-detalle');showView(currentView);toast('Cliente eliminado');
+}
+function openCalendar(id){
+  calendarClienteId=id;const c=clientes.find(x=>x.id===id);
+  document.getElementById('cal-cliente-nombre').textContent=c.nombre;
+  document.getElementById('cal-fecha').value=new Date().toISOString().split('T')[0];
+  document.getElementById('cal-direccion').value='';document.getElementById('cal-notas').value='';
+  const creds=getGoogleCreds();
+  document.getElementById('cal-config-section').style.display=creds.clientId?'none':'block';
+  document.getElementById('modal-calendar').classList.add('open');
+}
+function getGoogleCreds(){try{return JSON.parse(localStorage.getItem('vinculo_google_creds')||'{}');}catch{return{};}}
+function guardarCredencialesGoogle(){
+  const clientId=document.getElementById('cal-client-id').value.trim();
+  const apiKey=document.getElementById('cal-api-key').value.trim();
+  if(!clientId||!apiKey){alert('Completá ambos campos');return;}
+  localStorage.setItem('vinculo_google_creds',JSON.stringify({clientId,apiKey}));
+  document.getElementById('cal-config-section').style.display='none';toast('Credenciales guardadas');
+}
+function crearEventoCalendar(){
+  const fecha=document.getElementById('cal-fecha').value,hora=document.getElementById('cal-hora').value;
+  const duracion=parseInt(document.getElementById('cal-duracion').value);
+  const direccion=document.getElementById('cal-direccion').value,notas=document.getElementById('cal-notas').value;
+  const c=clientes.find(x=>x.id===calendarClienteId);
+  if(!fecha||!hora){alert('Completá fecha y hora');return;}
+  const start=new Date(`${fecha}T${hora}:00`);
+  const end=new Date(start.getTime()+duracion*60000);
+  const fmtCal=d=>{
+    const p=n=>String(n).padStart(2,'0');
+    return `${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}T${p(d.getHours())}${p(d.getMinutes())}00`;
+  };
+  const titulo=encodeURIComponent(`Visita - ${c.nombre}`);
+  const detalle=encodeURIComponent(`Cliente: ${c.nombre}\nTel: ${c.telefono||''}\nPresupuesto: USD ${c.presupuesto||''}\n${notas}`);
+  const lugar=encodeURIComponent(direccion);
+  const url=`https://calendar.google.com/calendar/render?action=TEMPLATE&text=${titulo}&dates=${fmtCal(start)}/${fmtCal(end)}&details=${detalle}&location=${lugar}`;
+  if(c){c.etapa='visita';saveData();}
+  closeModal('modal-calendar');
+  window.open(url,'_blank');
+  toast('✅ Visita abierta en Google Calendar');
+  showView(currentView);
+}
+function openChecklist(id,tipo){
+  checklistClienteId=id;checklistTipo=tipo;
+  const c=clientes.find(x=>x.id===id);
+  const key='checklist_'+tipo;
+  const items=tipo==='venta'?CHECKLIST_VENTA:CHECKLIST_ALQUILER;
+  const estado=(c.checklist&&c.checklist[key])||{};
+  document.getElementById('checklist-title').textContent=`Checklist de ${tipo==='venta'?'Venta':'Alquiler'} — ${c.nombre}`;
+  const done=items.filter((_,i)=>estado[i]).length;
+  const pct=Math.round(done/items.length*100);
+  document.getElementById('checklist-progress').style.width=pct+'%';
+  document.getElementById('checklist-pct').textContent=`${done} de ${items.length} completados (${pct}%)`;
+  document.getElementById('checklist-items').innerHTML=items.map((item,i)=>`<div class="checklist-item ${estado[i]?'done':''}" onclick="toggleChecklist(${i})"><div class="check-circle">${estado[i]?'✓':''}</div><span class="item-text">${item}</span></div>`).join('');
+  document.getElementById('modal-checklist').classList.add('open');
+}
+function toggleChecklist(i){
+  const c=clientes.find(x=>x.id===checklistClienteId);
+  const key='checklist_'+checklistTipo;
+  if(!c.checklist)c.checklist={};if(!c.checklist[key])c.checklist[key]={};
+  c.checklist[key][i]=!c.checklist[key][i];
+  openChecklist(checklistClienteId,checklistTipo);
+}
+function guardarChecklist(){saveData();toast('Checklist guardado');closeModal('modal-checklist');}
+function closeModal(id){document.getElementById(id).classList.remove('open');}
+document.querySelectorAll('.modal-overlay').forEach(o=>o.addEventListener('click',e=>{if(e.target===o)o.classList.remove('open');}));
+loadData();autoMoveClientes();showView('hoy');
+</script>
+</body>
+</html>
